@@ -1,0 +1,13 @@
+# Portal de Bros Before Hose
+
+Página de inicio de las herramientas del equipo, publicada con GitHub Pages en https://elissir.github.io/.
+
+Como es el sitio de la organización, las páginas de los demás repos de Elissir cuelgan de esta misma dirección:
+
+| Ruta | Repo |
+|------|------|
+| `/` | este repo (portada) |
+| `/roadmap/` | [`Elissir/roadmap`](https://github.com/Elissir/roadmap) |
+| `/BBH-Roadmap-web/` | este repo: reenvía a `/roadmap/` (dirección vieja del roadmap) |
+
+Para sumar una herramienta: su repo publica con GitHub Pages y se agrega una tarjeta en `index.html`.
