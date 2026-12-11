@@ -41,11 +41,49 @@
       align-self: flex-start; margin-top: 4px; padding: 1px 8px; border-radius: 999px;
       border: 1px dashed var(--suave); color: var(--suave); font-size: 12px;
     }
+    /* Pared: hasta comprobar el token no se ve nada; sin token, solo el formulario. */
+    body:not(.adentro) #portada, body:not(.afuera) #pared { display: none; }
+    .cabecera { display: flex; align-items: baseline; gap: 12px; }
+    .cabecera h1 { flex: 1; }
+    button, input { font: inherit; color: inherit; }
+    .enlace { background: none; border: 0; padding: 0; color: var(--suave); cursor: pointer; text-decoration: underline; }
+    #pared { max-width: 440px; margin: 0 auto; }
+    #pared form { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; padding: 20px;
+      background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; }
+    #pared label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+    #pared input { padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--bg); font-weight: 400; }
+    #pared small { color: var(--suave); font-weight: 400; font-size: 13px; }
+    #pared a { color: var(--acento); }
+    #pared button[type=submit] { padding: 9px; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font-weight: 600; cursor: pointer; }
+    #pared button[disabled] { opacity: .6; cursor: wait; }
+    #error { margin: 0; color: #e5484d; font-size: 14px; }
+    #error:empty { display: none; }
   </style>
 </head>
 <body>
-  <main>
+  <main id="pared">
     <h1>Bros Fight Fire</h1>
+    <p class="bajada">Herramientas internas del equipo. Para entrar necesitás tu token de GitHub.</p>
+    <form id="entrar">
+      <label>Token de GitHub
+        <input name="token" type="password" placeholder="github_pat_…" autocomplete="off" required>
+        <small>
+          Si no tenés uno, crealo en
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>:
+          <b>Resource owner: Elissir</b>, acceso solo al repo <b>BBH-Roadmap</b> y permiso <b>Contents: Read and write</b>.
+          Se guarda solo en este navegador y sirve para todas las herramientas.
+        </small>
+      </label>
+      <p id="error"></p>
+      <button type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <main id="portada">
+    <div class="cabecera">
+      <h1>Bros Fight Fire</h1>
+      <button type="button" class="enlace" id="salir">Salir</button>
+    </div>
     <p class="bajada">Herramientas internas del equipo.</p>
 
     <div class="herramientas">
@@ -63,5 +101,76 @@
       </div>
     </div>
   </main>
+
+  <script>
+    // Pared del portal. El token se guarda en este navegador y lo comparten todas las herramientas
+    // (mismo dominio = mismo localStorage). Entrar = el token puede leer el repo privado de datos.
+    // La página en sí es pública (GitHub Pages): lo que protege la pared son los datos, que solo
+    // salen del repo privado con un token válido.
+    const LS_TOKEN = 'bff-token';
+    const REPO_DATOS = 'Elissir/BBH-Roadmap';
+
+    // A dónde volver después de entrar (una herramienta que mandó acá por no tener token).
+    const volver = (() => {
+      const v = new URLSearchParams(location.search).get('volver');
+      return v && v.startsWith('/') && !v.startsWith('//') ? v : null;
+    })();
+
+    async function probarToken(token) {
+      const r = await fetch(`https://api.github.com/repos/${REPO_DATOS}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+      });
+      if (r.ok) return 'ok';
+      return r.status === 401 || r.status === 403 || r.status === 404 ? 'rechazado' : 'error';
+    }
+
+    function mostrar(adentro) {
+      document.body.classList.toggle('adentro', adentro);
+      document.body.classList.toggle('afuera', !adentro);
+      if (!adentro) document.querySelector('#entrar input').focus();
+    }
+
+    function entrar() {
+      if (volver) location.replace(volver);
+      else { history.replaceState(null, '', location.pathname); mostrar(true); }
+    }
+
+    document.getElementById('entrar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const boton = e.target.querySelector('button');
+      const token = e.target.token.value.trim();
+      const error = document.getElementById('error');
+      boton.disabled = true; error.textContent = '';
+      try {
+        const res = await probarToken(token);
+        if (res === 'ok') { localStorage.setItem(LS_TOKEN, token); entrar(); return; }
+        error.textContent = res === 'rechazado'
+          ? 'Ese token no tiene acceso al repo BBH-Roadmap de Elissir. Revisá que esté vigente y con ese repo elegido.'
+          : 'GitHub no respondió bien. Probá de nuevo en un rato.';
+      } catch {
+        error.textContent = 'No se pudo conectar con GitHub. Revisá tu conexión.';
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    document.getElementById('salir').addEventListener('click', () => {
+      localStorage.removeItem(LS_TOKEN);
+      mostrar(false);
+    });
+
+    (async () => {
+      // Token de antes del portal (lo guardaba el roadmap con otro nombre).
+      if (!localStorage.getItem(LS_TOKEN) && localStorage.getItem('roadmap-token')) {
+        localStorage.setItem(LS_TOKEN, localStorage.getItem('roadmap-token'));
+      }
+      const token = localStorage.getItem(LS_TOKEN);
+      if (!token) return mostrar(false);
+      let res;
+      try { res = await probarToken(token); } catch { res = 'error'; }
+      if (res === 'rechazado') { localStorage.removeItem(LS_TOKEN); return mostrar(false); }
+      entrar(); // si GitHub no responde, no te dejamos afuera: las herramientas avisan si el token falla
+    })();
+  </script>
 </body>
 </html>
