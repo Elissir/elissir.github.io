@@ -36,52 +36,43 @@
     .tarjeta .icono { font-size: 26px; line-height: 1; }
     .tarjeta h2 { margin: 6px 0 0; font-size: 17px; }
     .tarjeta p { margin: 0; color: var(--suave); font-size: 14px; }
-    .tarjeta.pronto { opacity: .55; }
-    .etiqueta {
-      align-self: flex-start; margin-top: 4px; padding: 1px 8px; border-radius: 999px;
-      border: 1px dashed var(--suave); color: var(--suave); font-size: 12px;
-    }
-    /* Pared: hasta comprobar el token no se ve nada; sin token, solo el formulario. */
+
+    /* Pared: hasta comprobar la sesión no se ve nada; sin sesión, solo el botón de entrar. */
     body:not(.adentro) #portada, body:not(.afuera) #pared { display: none; }
     .cabecera { display: flex; align-items: baseline; gap: 12px; }
     .cabecera h1 { flex: 1; }
-    button, input { font: inherit; color: inherit; }
+    .quien { color: var(--suave); font-size: 14px; }
+    button { font: inherit; color: inherit; }
     .enlace { background: none; border: 0; padding: 0; color: var(--suave); cursor: pointer; text-decoration: underline; }
-    #pared { max-width: 440px; margin: 0 auto; }
-    #pared form { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; padding: 20px;
+    #pared { max-width: 440px; }
+    #pared .caja { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; padding: 20px;
       background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; }
-    #pared label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
-    #pared input { padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--bg); font-weight: 400; }
-    #pared small { color: var(--suave); font-weight: 400; font-size: 13px; }
-    #pared a { color: var(--acento); }
-    #pared button[type=submit] { padding: 9px; border: 0; border-radius: 8px; background: var(--acento); color: #fff; font-weight: 600; cursor: pointer; }
-    #pared button[disabled] { opacity: .6; cursor: wait; }
-    #error { margin: 0; color: #e5484d; font-size: 14px; }
-    #error:empty { display: none; }
+    #google { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px;
+      border: 1px solid var(--borde); border-radius: 8px; background: var(--bg); font-weight: 600; cursor: pointer; }
+    #google:hover { border-color: var(--acento); }
+    #google[disabled] { opacity: .6; cursor: wait; }
+    #mensaje { margin: 0; font-size: 14px; color: var(--suave); }
+    #mensaje.error { color: #e5484d; }
+    #mensaje:empty { display: none; }
   </style>
 </head>
 <body>
   <main id="pared">
     <h1>Bros Fight Fire</h1>
-    <p class="bajada">Herramientas internas del equipo. Para entrar necesitás tu token de GitHub.</p>
-    <form id="entrar">
-      <label>Token de GitHub
-        <input name="token" type="password" placeholder="github_pat_…" autocomplete="off" required>
-        <small>
-          Si no tenés uno, crealo en
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>:
-          <b>Resource owner: Elissir</b>, acceso solo al repo <b>BBH-Roadmap</b> y permiso <b>Contents: Read and write</b>.
-          Se guarda solo en este navegador y sirve para todas las herramientas.
-        </small>
-      </label>
-      <p id="error"></p>
-      <button type="submit">Entrar</button>
-    </form>
+    <p class="bajada">Herramientas internas del equipo.</p>
+    <div class="caja">
+      <button type="button" id="google">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Entrar con Google
+      </button>
+      <p id="mensaje"></p>
+    </div>
   </main>
 
   <main id="portada">
     <div class="cabecera">
       <h1>Bros Fight Fire</h1>
+      <span class="quien" id="quien"></span>
       <button type="button" class="enlace" id="salir">Salir</button>
     </div>
     <p class="bajada">Herramientas internas del equipo.</p>
@@ -101,74 +92,55 @@
     </div>
   </main>
 
-  <script>
-    // Pared del portal. El token se guarda en este navegador y lo comparten todas las herramientas
-    // (mismo dominio = mismo localStorage). Entrar = el token puede leer el repo privado de datos.
-    // La página en sí es pública (GitHub Pages): lo que protege la pared son los datos, que solo
-    // salen del repo privado con un token válido.
-    const LS_TOKEN = 'bff-token';
-    const REPO_DATOS = 'Elissir/BBH-Roadmap';
+  <script type="module">
+    // Pared del portal: login con Google (Supabase). Entra quien esté en la tabla de miembros.
+    // La sesión queda en el navegador y la comparten todas las herramientas (ver sesion.js).
+    import { entrarConGoogle, salir, sesionDeMiembro, supabase } from './sesion.js';
 
-    // A dónde volver después de entrar (una herramienta que mandó acá por no tener token).
+    const $ = (id) => document.getElementById(id);
+
+    // A dónde volver después de entrar (una herramienta que mandó acá por no tener sesión).
     const volver = (() => {
       const v = new URLSearchParams(location.search).get('volver');
       return v && v.startsWith('/') && !v.startsWith('//') ? v : null;
     })();
 
-    async function probarToken(token) {
-      const r = await fetch(`https://api.github.com/repos/${REPO_DATOS}`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
-      });
-      if (r.ok) return 'ok';
-      return r.status === 401 || r.status === 403 || r.status === 404 ? 'rechazado' : 'error';
-    }
-
-    function mostrar(adentro) {
+    function mostrar(adentro, mensaje = '', esError = false) {
       document.body.classList.toggle('adentro', adentro);
       document.body.classList.toggle('afuera', !adentro);
-      if (!adentro) document.querySelector('#entrar input').focus();
+      $('mensaje').textContent = mensaje;
+      $('mensaje').classList.toggle('error', esError);
     }
 
-    function entrar() {
-      if (volver) location.replace(volver);
-      else { history.replaceState(null, '', location.pathname); mostrar(true); }
-    }
-
-    document.getElementById('entrar').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const boton = e.target.querySelector('button');
-      const token = e.target.token.value.trim();
-      const error = document.getElementById('error');
-      boton.disabled = true; error.textContent = '';
-      try {
-        const res = await probarToken(token);
-        if (res === 'ok') { localStorage.setItem(LS_TOKEN, token); entrar(); return; }
-        error.textContent = res === 'rechazado'
-          ? 'Ese token no tiene acceso al repo BBH-Roadmap de Elissir. Revisá que esté vigente y con ese repo elegido.'
-          : 'GitHub no respondió bien. Probá de nuevo en un rato.';
-      } catch {
-        error.textContent = 'No se pudo conectar con GitHub. Revisá tu conexión.';
-      } finally {
-        boton.disabled = false;
-      }
+    $('google').addEventListener('click', async () => {
+      $('google').disabled = true;
+      const { error } = await entrarConGoogle(volver);
+      if (error) { $('google').disabled = false; mostrar(false, `No se pudo iniciar el login: ${error.message}`, true); }
     });
-
-    document.getElementById('salir').addEventListener('click', () => {
-      localStorage.removeItem(LS_TOKEN);
-      mostrar(false);
-    });
+    $('salir').addEventListener('click', salir);
 
     (async () => {
-      // Token de antes del portal (lo guardaba el roadmap con otro nombre).
-      if (!localStorage.getItem(LS_TOKEN) && localStorage.getItem('roadmap-token')) {
-        localStorage.setItem(LS_TOKEN, localStorage.getItem('roadmap-token'));
+      try {
+        const s = await sesionDeMiembro();
+        if (s) {
+          if (volver) { location.replace(volver); return; }
+          history.replaceState(null, '', location.pathname);
+          $('quien').textContent = s.email;
+          mostrar(true);
+          return;
+        }
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          // Entró con Google pero no está en la lista.
+          await supabase.auth.signOut();
+          mostrar(false, `La cuenta ${session.user.email} no tiene acceso. Pedile a un admin que la agregue a la lista de miembros.`, true);
+        } else {
+          mostrar(false);
+        }
+      } catch (e) {
+        console.error(e);
+        mostrar(false, e.message || String(e), true);
       }
-      const token = localStorage.getItem(LS_TOKEN);
-      if (!token) return mostrar(false);
-      let res;
-      try { res = await probarToken(token); } catch { res = 'error'; }
-      if (res === 'rechazado') { localStorage.removeItem(LS_TOKEN); return mostrar(false); }
-      entrar(); // si GitHub no responde, no te dejamos afuera: las herramientas avisan si el token falla
     })();
   </script>
 </body>
