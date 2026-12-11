@@ -1,6 +1,6 @@
 # Portal de Bros Before Hose
 
-Página de inicio de las herramientas del equipo, publicada con GitHub Pages en https://elissir.github.io/.
+Página de inicio de las herramientas del equipo, publicada con GitHub Pages en https://bff.elissirgames.com/ (antes elissir.github.io, que ahora redirige ahí).
 
 Como es el sitio de la organización, las páginas de los demás repos de Elissir cuelgan de esta misma dirección:
 
