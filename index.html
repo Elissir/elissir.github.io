@@ -73,6 +73,7 @@
     <div class="cabecera">
       <h1>Bros Fight Fire</h1>
       <span class="quien" id="quien"></span>
+      <button type="button" class="enlace" id="agente" title="Texto para pegarle a un agente de IA">🤖 Agente</button>
       <button type="button" class="enlace" id="salir">Salir</button>
     </div>
     <p class="bajada">Herramientas internas del equipo.</p>
@@ -96,6 +97,7 @@
     // Pared del portal: login con Google (Supabase). Entra quien esté en la tabla de miembros.
     // La sesión queda en el navegador y la comparten todas las herramientas (ver sesion.js).
     import { entrarConGoogle, salir, sesionDeMiembro, supabase } from './sesion.js';
+    import { abrirAgente } from './agentes.js';
 
     const $ = (id) => document.getElementById(id);
 
@@ -126,6 +128,7 @@
           if (volver) { location.replace(volver); return; }
           history.replaceState(null, '', location.pathname);
           $('quien').textContent = s.email;
+          $('agente').onclick = () => abrirAgente(s.email);
           mostrar(true);
           return;
         }
